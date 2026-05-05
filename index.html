@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Beginner Tutorial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        .slide {
+            display: none;
+            padding: 50px 60px;
+            height: 100%;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .slide-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 60px;
+            padding-bottom: 40px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 25px;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 35px;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        p, li {
+            color: #333;
+            font-size: 1.05em;
+            line-height: 1.9;
+            margin-bottom: 18px;
+        }
+
+        ul, ol {
+            margin-left: 35px;
+            margin-bottom: 25px;
+            padding-left: 5px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+            margin-top: 30px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-size: 0.95em;
+            word-break: break-word;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            margin: 25px 0;
+            line-height: 1.7;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .code-block code {
+            color: inherit;
+            background: none;
+            padding: 0;
+            font-size: inherit;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 20px 25px;
+            border-left: 5px solid #ffc107;
+            margin: 25px 0;
+            border-radius: 5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .highlight strong {
+            color: #856404;
+            font-weight: 600;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .column h3 {
+            margin-top: 0;
+        }
+
+        .emoji {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        .title-slide {
+            text-align: center;
+            justify-content: center !important;
+            padding-top: 80px !important;
+        }
+
+        .title-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            border-bottom: none;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5em;
+            color: #764ba2;
+            font-weight: 500;
+        }
+
+        .diagram {
+            background: #f0f2f5;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 25px 0;
+            font-family: monospace;
+            color: #333;
+            font-size: 0.95em;
+            line-height: 1.8;
+            border: 1px solid #ddd;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .tip {
+            background: #d4edda;
+            padding: 20px 25px;
+            border-left: 5px solid #28a745;
+            margin: 25px 0;
+            border-radius: 5px;
+            color: #155724;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tip strong {
+            font-weight: 600;
+        }
+
+        .warning {
+            background: #f8d7da;
+            padding: 20px 25px;
+            border-left: 5px solid #dc3545;
+            margin: 25px 0;
+            border-radius: 5px;
+            color: #721c24;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .warning strong {
+            font-weight: 600;
+        }
+
+        .reference-link {
+            display: block;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin: 12px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        .reference-link:hover {
+            background: #e8eaf6;
+            transform: translateX(5px);
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.2);
+        }
+
+        .reference-category {
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .reference-category h4 {
+            color: #764ba2;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+
+            .slide.active {
+                padding-top: 50px;
+                padding-bottom: 30px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            h2 {
+                font-size: 1.4em;
+                margin-bottom: 25px;
+            }
+
+            h3 {
+                font-size: 1.1em;
+                margin-top: 25px;
+                margin-bottom: 12px;
+            }
+
+            p, li {
+                font-size: 0.95em;
+                margin-bottom: 15px;
+            }
+
+            .code-block {
+                padding: 20px;
+                font-size: 0.85em;
+                margin: 20px 0;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .controls {
+                padding: 20px 25px;
+            }
+
+            button {
+                padding: 11px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>🐳 Docker for Beginners</h1>
+            <p class="subtitle">Learn containerization from scratch</p>
+            <p style="color: #999; margin-top: 50px; font-size: 1em;">A comprehensive beginner's guide to Docker</p>
+        </div>
+
+        <!-- Slide 2: What is Docker? -->
+        <div class="slide">
+            <h2>What is Docker?</h2>
+            <p>Docker is a <strong>containerization platform</strong> that packages your application and all its dependencies into a single unit called a <strong>container</strong>.</p>
+            
+            <h3>Think of it like shipping containers:</h3>
+            <ul>
+                <li>📦 A shipping container holds cargo and travels the same way on any ship</li>
+                <li>🐳 A Docker container holds your app and runs the same way on any computer</li>
+            </ul>
+
+            <h3>Key Benefits:</h3>
+            <ul>
+                <li><strong>Consistency:</strong> "Works on my machine" problem solved</li>
+                <li><strong>Isolation:</strong> Apps don't interfere with each other</li>
+                <li><strong>Portability:</strong> Run anywhere—laptop, server, cloud</li>
+                <li><strong>Efficiency:</strong> Lightweight compared to virtual machines</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: Docker vs Virtual Machines -->
+        <div class="slide">
+            <h2>Docker vs Virtual Machines</h2>
+            
+            <div class="two-column">
+                <div>
+                    <h3>Virtual Machine (VM)</h3>
+                    <p>Runs a full operating system</p>
+                    <div class="diagram">
+Host OS
+├── Hypervisor
+├── Guest OS 1
+│   └── App 1
+└── Guest OS 2
+    └── App 2
+                    </div>
+                    <p><strong>Size:</strong> Gigabytes<br><strong>Speed:</strong> Slow startup<br><strong>Use:</strong> Full OS needed</p>
+                </div>
+                <div>
+                    <h3>Docker Container</h3>
+                    <p>Shares host OS kernel</p>
+                    <div class="diagram">
+Host OS
+├── Docker Engine
+├── Container 1
+│   └── App 1
+└── Container 2
+    └── App 2
+                    </div>
+                    <p><strong>Size:</strong> Megabytes<br><strong>Speed:</strong> Instant startup<br><strong>Use:</strong> Most applications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Key Concepts -->
+        <div class="slide">
+            <h2>Key Docker Concepts</h2>
+            
+            <h3><span class="step-number">1</span>Image</h3>
+            <p>A blueprint or template for creating containers. It contains your app code, runtime, and dependencies. Like a recipe.</p>
+
+            <h3><span class="step-number">2</span>Container</h3>
+            <p>A running instance of an image. Like baking a cake from a recipe. You can run multiple containers from one image.</p>
+
+            <h3><span class="step-number">3</span>Dockerfile</h3>
+            <p>A text file with instructions to build an image. Defines what goes into your container.</p>
+
+            <h3><span class="step-number">4</span>Docker Hub</h3>
+            <p>A public registry (library) where you can find and share Docker images. Like GitHub for Docker images.</p>
+
+            <div class="highlight">
+                <strong>Simple workflow:</strong> Write Dockerfile → Build Image → Run Container
+            </div>
+        </div>
+
+        <!-- Slide 5: Installation -->
+        <div class="slide">
+            <h2>Installing Docker</h2>
+            
+            <h3>Option 1: Docker Desktop (Recommended for beginners)</h3>
+            <p>Easy GUI + Docker command-line tools in one package.</p>
+            <ul>
+                <li><strong>Windows/Mac:</strong> Download from <code>docker.com/products/docker-desktop</code></li>
+                <li><strong>Linux:</strong> Install Docker Engine via package manager</li>
+            </ul>
+
+            <h3>Option 2: Docker Engine (Linux only)</h3>
+            <p>Lightweight, command-line only. No GUI.</p>
+
+            <h3>Verify Installation</h3>
+            <p>Open terminal/command prompt and run:</p>
+            <div class="code-block">docker --version</div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Docker Desktop includes Docker Engine + Docker CLI + Docker Compose. Start with Docker Desktop!
+            </div>
+        </div>
+
+        <!-- Slide 6: Your First Container -->
+        <div class="slide">
+            <h2>Running Your First Container</h2>
+            
+            <p>Let's run a simple container using an existing image from Docker Hub:</p>
+
+            <div class="code-block">docker run -d --name hello-world nginx</div>
+
+            <p><strong>Breaking it down:</strong></p>
+            <ul>
+                <li><code>docker run</code> - Create and start a container</li>
+                <li><code>-d</code> - Run in background (detached mode)</li>
+                <li><code>--name hello-world</code> - Name your container</li>
+                <li><code>nginx</code> - The image to use (web server)</li>
+            </ul>
+
+            <h3>Check if it's running:</h3>
+            <div class="code-block">docker ps</div>
+
+            <p>You should see your container listed!</p>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> <code>docker ps</code> shows running containers. Use <code>docker ps -a</code> to see all containers (including stopped ones).
+            </div>
+        </div>
+
+        <!-- Slide 7: Essential Docker Commands -->
+        <div class="slide">
+            <h2>Essential Docker Commands</h2>
+            
+            <h3>Container Management</h3>
+            <div class="code-block">
+docker run -d --name myapp image-name   # Create and start container
+docker ps                                # List running containers
+docker ps -a                             # List all containers
+docker stop container-name               # Stop a running container
+docker start container-name              # Start a stopped container
+docker rm container-name                 # Delete a container
+docker logs container-name               # View container output
+            </div>
+
+            <h3>Image Management</h3>
+            <div class="code-block">
+docker images                            # List all images
+docker pull image-name                   # Download an image
+docker rmi image-name                    # Delete an image
+docker build -t myimage .                # Build image from Dockerfile
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Always stop containers before deleting them: <code>docker stop name && docker rm name</code>
+            </div>
+        </div>
+
+        <!-- Slide 8: Port Mapping -->
+        <div class="slide">
+            <h2>Port Mapping & Networking</h2>
+            
+            <p>Containers are isolated. To access services inside a container, you need to map ports.</p>
+
+            <h3>Run a web server with port mapping:</h3>
+            <div class="code-block">docker run -d --name my-nginx -p 8080:80 nginx</div>
+
+            <p><strong>-p 8080:80 means:</strong></p>
+            <ul>
+                <li><code>8080</code> - Port on your computer (host)</li>
+                <li><code>80</code> - Port inside the container</li>
+            </ul>
+
+            <p>Now visit <code>http://localhost:8080</code> in your browser to see the container's web server!</p>
+
+            <h3>Multiple port mappings:</h3>
+            <div class="code-block">docker run -d -p 3000:3000 -p 5432:5432 myapp</div>
+
+            <div class="diagram">
+Your Machine          Container
+localhost:8080 ───→ nginx:80
+localhost:3000 ───→ app:3000
+            </div>
+        </div>
+
+        <!-- Slide 9: Understanding Dockerfiles -->
+        <div class="slide">
+            <h2>What is a Dockerfile?</h2>
+            
+            <p>A Dockerfile is a text file containing instructions to build a Docker image.</p>
+
+            <h3>Simple Example: Node.js App</h3>
+            <div class="code-block">
+FROM node:16
+WORKDIR /app
+COPY package.json .
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "index.js"]
+            </div>
+
+            <h3>Line by line:</h3>
+            <ul>
+                <li><code>FROM node:16</code> - Start from Node.js base image</li>
+                <li><code>WORKDIR /app</code> - Set working directory inside container</li>
+                <li><code>COPY package.json .</code> - Copy dependencies file</li>
+                <li><code>RUN npm install</code> - Install dependencies</li>
+                <li><code>COPY . .</code> - Copy your app code</li>
+                <li><code>EXPOSE 3000</code> - Document which port app uses</li>
+                <li><code>CMD ["node", "index.js"]</code> - Command to run when container starts</li>
+            </ul>
+        </div>
+
+        <!-- Slide 10: Building Images -->
+        <div class="slide">
+            <h2>Building Your Own Image</h2>
+            
+            <h3>Step 1: Create a Dockerfile</h3>
+            <p>Save this as <code>Dockerfile</code> in your project directory:</p>
+            <div class="code-block">
+FROM python:3.9
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+CMD ["python", "app.py"]
+            </div>
+
+            <h3>Step 2: Build the image</h3>
+            <div class="code-block">docker build -t my-python-app .</div>
+
+            <p><strong>Parameters:</strong></p>
+            <ul>
+                <li><code>-t my-python-app</code> - Tag (name) your image</li>
+                <li><code>.</code> - Build context (current directory)</li>
+            </ul>
+
+            <h3>Step 3: Run your container</h3>
+            <div class="code-block">docker run -d --name my-app my-python-app</div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Image naming convention: <code>username/appname:version</code> (e.g., <code>johndoe/myapp:1.0</code>)
+            </div>
+        </div>
+
+        <!-- Slide 11: Docker Compose -->
+        <div class="slide">
+            <h2>Docker Compose (Multi-Container Setup)</h2>
+            
+            <p>Docker Compose lets you define and run multiple containers together using a YAML file.</p>
+
+            <h3>Scenario: Web app + Database</h3>
+            <p>Instead of running two separate <code>docker run</code> commands, use <code>docker-compose.yml</code>:</p>
+
+            <div class="code-block">
+version: '3.8'
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "80:80"
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: secret
+            </div>
+
+            <h3>Running everything:</h3>
+            <div class="code-block">
+docker compose up -d      # Start all services
+docker compose ps         # List services
+docker compose logs       # View logs
+docker compose down       # Stop all services
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Both containers can talk to each other by service name (e.g., <code>db</code> hostname inside web container).
+            </div>
+        </div>
+
+        <!-- Slide 12: Environment Variables -->
+        <div class="slide">
+            <h2>Environment Variables & Configuration</h2>
+            
+            <p>Pass configuration to containers using environment variables.</p>
+
+            <h3>Method 1: Command line</h3>
+            <div class="code-block">
+docker run -d -e DATABASE_URL=postgres://localhost myapp
+docker run -d -e NODE_ENV=production myapp
+            </div>
+
+            <h3>Method 2: .env file</h3>
+            <p>Create <code>.env</code> file:</p>
+            <div class="code-block">
+DATABASE_URL=postgres://localhost
+NODE_ENV=production
+API_KEY=secret123
+            </div>
+
+            <p>Use in docker-compose.yml:</p>
+            <div class="code-block">
+services:
+  web:
+    image: myapp
+    env_file: .env
+            </div>
+
+            <h3>Method 3: In Dockerfile</h3>
+            <div class="code-block">
+FROM node:16
+ENV NODE_ENV=production
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Warning:</strong> Never commit <code>.env</code> to git. It contains secrets! Add to <code>.gitignore</code>.
+            </div>
+        </div>
+
+        <!-- Slide 13: Volumes & Data Persistence -->
+        <div class="slide">
+            <h2>Volumes: Persistent Data Storage</h2>
+            
+            <p>Containers are stateless by default. Data is deleted when a container stops. Use <strong>volumes</strong> to persist data.</p>
+
+            <h3>Scenario: Running a database</h3>
+            <div class="code-block">
+docker run -d --name my-db -v db-data:/var/lib/postgresql postgres:13
+            </div>
+
+            <p><strong>-v db-data:/var/lib/postgresql:</strong></p>
+            <ul>
+                <li><code>db-data</code> - Volume name (created automatically)</li>
+                <li><code>/var/lib/postgresql</code> - Path inside container where data is stored</li>
+            </ul>
+
+            <h3>Types of mounts:</h3>
+            <ul>
+                <li><strong>Named volumes:</strong> <code>-v my-volume:/data</code> - Managed by Docker</li>
+                <li><strong>Bind mounts:</strong> <code>-v /host/path:/container/path</code> - Direct filesystem</li>
+            </ul>
+
+            <h3>View volumes:</h3>
+            <div class="code-block">
+docker volume ls
+docker volume inspect db-data
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Always use volumes for databases, uploads, and important data.
+            </div>
+        </div>
+
+        <!-- Slide 14: Docker Hub -->
+        <div class="slide">
+            <h2>Docker Hub: Finding & Sharing Images</h2>
+            
+            <p>Docker Hub is the default public registry for Docker images. Think GitHub for Docker.</p>
+
+            <h3>Finding images:</h3>
+            <ul>
+                <li>Visit <code>hub.docker.com</code></li>
+                <li>Search for <code>nginx</code>, <code>postgres</code>, <code>redis</code>, etc.</li>
+                <li>Read documentation and tags (versions)</li>
+            </ul>
+
+            <h3>Pull (download) an image:</h3>
+            <div class="code-block">
+docker pull ubuntu:20.04
+docker pull mysql:8.0
+docker pull python:3.9
+            </div>
+
+            <h3>Push your image (requires account):</h3>
+            <div class="code-block">
+docker login                           # Login to Docker Hub
+docker tag myapp username/myapp:1.0    # Tag your image
+docker push username/myapp:1.0         # Upload to Docker Hub
+            </div>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Always use specific version tags (e.g., <code>postgres:13</code>) instead of <code>latest</code> for production.
+            </div>
+        </div>
+
+        <!-- Slide 15: Troubleshooting -->
+        <div class="slide">
+            <h2>Common Issues & Troubleshooting</h2>
+            
+            <h3>Container won't start</h3>
+            <div class="code-block">docker logs container-name</div>
+            <p>View error messages in the logs.</p>
+
+            <h3>Port already in use</h3>
+            <div class="code-block">docker run -p 9000:80 myapp   # Use different port</div>
+            <p>Or stop the container using that port:</p>
+            <div class="code-block">docker ps | grep :8080</div>
+
+            <h3>Image not found</h3>
+            <div class="code-block">docker pull image-name         # Download it first</div>
+
+            <h3>Container using too much disk space</h3>
+            <div class="code-block">
+docker system df              # Check disk usage
+docker system prune           # Clean up unused images/containers
+            </div>
+
+            <h3>Can't connect to container</h3>
+            <ul>
+                <li>Did you map the port? <code>-p 8080:80</code></li>
+                <li>Is the container running? <code>docker ps</code></li>
+                <li>Check logs: <code>docker logs container-name</code></li>
+            </ul>
+
+            <div class="tip">
+                <strong>💡 Tip:</strong> Use <code>docker inspect container-name</code> to see detailed container info.
+            </div>
+        </div>
+
+        <!-- Slide 16: Best Practices -->
+        <div class="slide">
+            <h2>Docker Best Practices</h2>
+            
+            <h3>1. Use specific base image versions</h3>
+            <div class="code-block">
+# ❌ Avoid
+FROM node:latest
+
+# ✅ Good
+FROM node:16-alpine
+            </div>
+
+            <h3>2. Keep images small</h3>
+            <ul>
+                <li>Use Alpine Linux variants (<code>:alpine</code>)</li>
+                <li>Only install what you need</li>
+                <li>Clean up after installing packages</li>
+            </ul>
+
+            <h3>3. Don't run as root</h3>
+            <div class="code-block">
+FROM node:16
+RUN useradd -m appuser
+USER appuser
+            </div>
+
+            <h3>4. Use .dockerignore</h3>
+            <p>Like .gitignore, exclude unnecessary files:</p>
+            <div class="code-block">
+node_modules
+.git
+.env
+*.log
+            </div>
+
+            <h3>5. One process per container</h3>
+            <p>Run one service (web server, database) per container. Use Docker Compose to orchestrate multiple containers.</p>
+
+            <h3>6. Use environment variables for configuration</h3>
+            <p>Don't hardcode settings. Make containers flexible and reusable.</p>
+        </div>
+
+        <!-- Slide 17: Next Steps & Resources -->
+        <div class="slide">
+            <h2>What's Next?</h2>
+            
+            <h3>Practice Projects:</h3>
+            <ul>
+                <li><strong>Beginner:</strong> Containerize a simple Python/Node.js app</li>
+                <li><strong>Intermediate:</strong> Create multi-container setup with web + database</li>
+                <li><strong>Advanced:</strong> Deploy to cloud (AWS, Google Cloud, Digital Ocean)</li>
+            </ul>
+
+            <h3>Advanced Topics (After mastering basics):</h3>
+            <ul>
+                <li><strong>Docker Networking:</strong> Custom networks and service discovery</li>
+                <li><strong>Docker Registry:</strong> Private image repositories</li>
+                <li><strong>Container Orchestration:</strong> Kubernetes for managing many containers</li>
+                <li><strong>CI/CD:</strong> Automate image building and deployment</li>
+                <li><strong>Monitoring:</strong> Track container health and performance</li>
+            </ul>
+
+            <h3>Resources:</h3>
+            <ul>
+                <li>Official Docker Docs: <code>docs.docker.com</code></li>
+                <li>Docker Hub: <code>hub.docker.com</code></li>
+                <li>Play with Docker: <code>play-with-docker.com</code> (free online lab)</li>
+            </ul>
+
+            <div class="highlight">
+                <strong>Remember:</strong> Start small, practice regularly, and build projects. Docker becomes easy with hands-on experience!
+            </div>
+        </div>
+
+        <!-- Slide 18: Summary -->
+        <div class="slide">
+            <h2>Quick Reference Cheat Sheet</h2>
+            
+            <div class="code-block">
+# Container Commands
+docker run -d -p 8080:80 --name web nginx
+docker ps                    # List running containers
+docker stop container-id     # Stop container
+docker rm container-id       # Delete container
+docker logs container-id     # View logs
+docker exec -it container-id /bin/bash  # Enter container
+
+# Image Commands
+docker images                # List images
+docker build -t myapp .      # Build from Dockerfile
+docker pull image-name       # Download image
+docker rmi image-name        # Delete image
+
+# Volumes & Data
+docker volume ls
+docker run -v myvolume:/data myimage
+
+# Docker Compose
+docker compose up -d         # Start services
+docker compose down          # Stop services
+docker compose logs          # View logs
+
+# Cleanup
+docker system prune          # Remove unused resources
+docker container prune       # Remove stopped containers
+            </div>
+
+            <div class="highlight">
+                <strong>You now know the fundamentals!</strong> Keep this cheat sheet handy and start containerizing your projects.
+            </div>
+        </div>
+
+        <!-- Slide 19: References & Learning Resources -->
+        <div class="slide">
+            <h2>📚 References & Learning Resources</h2>
+            
+            <div class="reference-category">
+                <h4>🌐 Official Documentation</h4>
+                <a href="https://docs.docker.com/" class="reference-link" target="_blank">Docker Official Documentation</a>
+                <a href="https://docs.docker.com/get-started/" class="reference-link" target="_blank">Docker Getting Started Guide</a>
+                <a href="https://docs.docker.com/reference/dockerfile/" class="reference-link" target="_blank">Dockerfile Reference</a>
+                <a href="https://docs.docker.com/engine/reference/commandline/" class="reference-link" target="_blank">Docker CLI Reference</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>📦 Docker Hub & Images</h4>
+                <a href="https://hub.docker.com/" class="reference-link" target="_blank">Docker Hub - Official Registry</a>
+                <a href="https://hub.docker.com/_/nginx" class="reference-link" target="_blank">NGINX Official Image</a>
+                <a href="https://hub.docker.com/_/postgres" class="reference-link" target="_blank">PostgreSQL Official Image</a>
+                <a href="https://hub.docker.com/_/mysql" class="reference-link" target="_blank">MySQL Official Image</a>
+                <a href="https://hub.docker.com/_/node" class="reference-link" target="_blank">Node.js Official Image</a>
+                <a href="https://hub.docker.com/_/python" class="reference-link" target="_blank">Python Official Image</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🐳 Docker Compose</h4>
+                <a href="https://docs.docker.com/compose/" class="reference-link" target="_blank">Docker Compose Documentation</a>
+                <a href="https://docs.docker.com/compose/compose-file/" class="reference-link" target="_blank">Compose File Reference</a>
+                <a href="https://docs.docker.com/compose/reference/" class="reference-link" target="_blank">Docker Compose CLI Reference</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🎓 Interactive Learning</h4>
+                <a href="https://www.docker.com/play-with-docker" class="reference-link" target="_blank">Play with Docker - Free Online Lab</a>
+                <a href="https://docs.docker.com/guides/" class="reference-link" target="_blank">Docker Guides & Tutorials</a>
+                <a href="https://www.youtube.com/c/Docker" class="reference-link" target="_blank">Docker Official YouTube Channel</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>🛠️ Advanced Topics</h4>
+                <a href="https://docs.docker.com/network/" class="reference-link" target="_blank">Docker Networking Guide</a>
+                <a href="https://docs.docker.com/storage/" class="reference-link" target="_blank">Docker Volumes & Storage</a>
+                <a href="https://docs.docker.com/develop/" class="reference-link" target="_blank">Docker Development Best Practices</a>
+                <a href="https://docs.docker.com/build/" class="reference-link" target="_blank">Docker Build Documentation</a>
+            </div>
+
+            <div class="reference-category">
+                <h4>☸️ Container Orchestration</h4>
+                <a href="https://kubernetes.io/" class="reference-link" target="_blank">Kubernetes Official Documentation</a>
+                <a href="https://docs.docker.com/engine/swarm/" class="reference-link" target="_blank">Docker Swarm Documentation</a>
+            </div>
+
+            <div class="highlight" style="margin-top: 30px;">
+                <strong>💡 Pro Tip:</strong> Bookmark these resources and refer back to them as you continue your Docker learning journey. Practice regularly and experiment with different projects!
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="prev-btn" onclick="changeSlide(-1)">← Previous</button>
+            <span class="slide-counter"><span id="current-slide">1</span> / <span id="total-slides">18</span></span>
+            <button id="next-btn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) {
+                currentSlide = totalSlides;
+            } else if (n < 1) {
+                currentSlide = 1;
+            }
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[currentSlide - 1].classList.add('active');
+            
+            document.getElementById('current-slide').textContent = currentSlide;
+            document.getElementById('prev-btn').disabled = currentSlide === 1;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
